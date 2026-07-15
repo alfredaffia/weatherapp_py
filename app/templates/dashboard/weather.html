@@ -1,0 +1,113 @@
+{% extends "layouts/base.html" %}
+{% block title %}Weather — CloudIQ{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/weather.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="weather-page">
+    <!-- Search Bar -->
+    <form method="POST" action="{{ url_for('weather.weather') }}" class="search-bar">
+        <input type="text" name="city" value="{{ city }}" placeholder="Search for a city..." required />
+        <button type="submit" class="btn-primary">Search</button>
+    </form>
+
+    {% if weather %}
+    <!-- Current Weather Card -->
+    <div class="weather-card main-weather">
+        <div class="weather-top">
+            <div class="weather-location">
+                <h2>{{ weather.name }}, {{ weather.sys.country }}</h2>
+                <p class="weather-desc">{{ weather.weather[0].description | capitalize }}</p>
+            </div>
+            {% if icon_url %}
+                <img src="{{ icon_url }}" alt="weather icon" class="weather-icon-img" />
+            {% endif %}
+        </div>
+        <div class="weather-temp">{{ weather.main.temp | round | int }}{{ unit_symbol }}</div>
+        <p class="feels-like">Feels like {{ weather.main.feels_like | round | int }}{{ unit_symbol }}</p>
+
+        <div class="weather-details">
+            <div class="detail-item">
+                <span class="detail-icon">💧</span>
+                <span>{{ weather.main.humidity }}%</span>
+                <small>Humidity</small>
+            </div>
+            <div class="detail-item">
+                <span class="detail-icon">💨</span>
+                <span>{{ weather.wind.speed }} m/s</span>
+                <small>Wind</small>
+            </div>
+            <div class="detail-item">
+                <span class="detail-icon">🌡️</span>
+                <span>{{ weather.main.pressure }} hPa</span>
+                <small>Pressure</small>
+            </div>
+            <div class="detail-item">
+                <span class="detail-icon">👁️</span>
+                <span>{{ (weather.visibility / 1000) | round(1) }} km</span>
+                <small>Visibility</small>
+            </div>
+            <div class="detail-item">
+                <span class="detail-icon">🌅</span>
+                <span>{{ weather.sys.sunrise | datetimeformat('%H:%M') if weather.sys.sunrise else 'N/A' }}</span>
+                <small>Sunrise</small>
+            </div>
+            <div class="detail-item">
+                <span class="detail-icon">🌇</span>
+                <span>{{ weather.sys.sunset | datetimeformat('%H:%M') if weather.sys.sunset else 'N/A' }}</span>
+                <small>Sunset</small>
+            </div>
+        </div>
+
+        <!-- Save to Favorites -->
+        <form method="POST" action="{{ url_for('favorites.add_favorite') }}" class="fav-form">
+            <input type="hidden" name="city" value="{{ weather.name }}" />
+            <input type="hidden" name="country" value="{{ weather.sys.country }}" />
+            <button type="submit" class="btn-outline">⭐ Save to Favorites</button>
+        </form>
+    </div>
+
+    <!-- 5-Day Forecast -->
+    {% if forecast %}
+    <div class="forecast-section">
+        <h3>5-Day Forecast</h3>
+        <div class="forecast-grid">
+            {% for day in forecast %}
+            <div class="forecast-card">
+                <p class="forecast-date">{{ day.dt_txt.split(' ')[0] }}</p>
+                <img src="https://openweathermap.org/img/wn/{{ day.weather[0].icon }}.png" alt="icon" />
+                <p class="forecast-temp">{{ day.main.temp | round | int }}{{ unit_symbol }}</p>
+                <p class="forecast-desc">{{ day.weather[0].description | capitalize }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recommendations -->
+    {% if recommendations %}
+    <div class="recommendations-section">
+        <h3>💡 Recommendations</h3>
+        <div class="recommendations-grid">
+            {% for rec in recommendations %}
+            <div class="rec-card">
+                <span class="rec-icon">{{ rec.icon }}</span>
+                <p>{{ rec.text }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% elif city %}
+        <div class="empty-state-card">
+            <p>No results found for "{{ city }}". Try a different city name.</p>
+        </div>
+    {% else %}
+        <div class="empty-state-card">
+            <p>Enter a city above to get started.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

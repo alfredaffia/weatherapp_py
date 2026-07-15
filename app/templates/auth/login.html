@@ -1,0 +1,35 @@
+{% extends "layouts/base.html" %}
+{% block title %}Login — CloudIQ{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <span class="auth-icon">🌤️</span>
+            <h2>Welcome back</h2>
+            <p>Log in to your CloudIQ account</p>
+        </div>
+        <form method="POST" action="{{ url_for('auth.login') }}" class="auth-form">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" required />
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="••••••••" required />
+            </div>
+            <div class="form-row">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="remember" /> Remember me
+                </label>
+                <a href="{{ url_for('auth.forgot_password') }}" class="forgot-link">Forgot password?</a>
+            </div>
+            <button type="submit" class="btn-primary btn-full">Log In</button>
+        </form>
+        <p class="auth-switch">Don't have an account? <a href="{{ url_for('auth.register') }}">Sign up</a></p>
+    </div>
+</div>
+{% endblock %}

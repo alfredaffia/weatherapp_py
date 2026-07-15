@@ -1,0 +1,39 @@
+{% extends "layouts/base.html" %}
+{% block title %}CloudIQ — Smart Forecasts. Smarter Decisions.{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <h1>Smart Forecasts.<br>Smarter Decisions.</h1>
+        <p>Real-time weather, 5-day forecasts, and personalized recommendations — all in one place.</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('auth.register') }}" class="btn-primary btn-lg">Get Started</a>
+            <a href="{{ url_for('auth.login') }}" class="btn-outline btn-lg">Log In</a>
+        </div>
+    </div>
+    <div class="hero-icon">🌤️</div>
+</section>
+
+<section class="features">
+    <div class="feature-card">
+        <span class="feature-icon">🌡️</span>
+        <h3>Current Weather</h3>
+        <p>Temperature, humidity, wind, pressure, visibility and more.</p>
+    </div>
+    <div class="feature-card">
+        <span class="feature-icon">📅</span>
+        <h3>5-Day Forecast</h3>
+        <p>Plan ahead with accurate daily forecasts.</p>
+    </div>
+    <div class="feature-card">
+        <span class="feature-icon">⭐</span>
+        <h3>Favorite Cities</h3>
+        <p>Save and quickly access your most-searched locations.</p>
+    </div>
+    <div class="feature-card">
+        <span class="feature-icon">💡</span>
+        <h3>Smart Recommendations</h3>
+        <p>Get activity and clothing suggestions based on the weather.</p>
+    </div>
+</section>
+{% endblock %}

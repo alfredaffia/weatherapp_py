@@ -1,0 +1,52 @@
+{% extends "layouts/base.html" %}
+{% block title %}Settings — CloudIQ{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>⚙️ Settings</h2>
+    <p>Customize your CloudIQ experience</p>
+</div>
+
+<div class="form-card">
+    <form method="POST" action="{{ url_for('settings.settings') }}" class="settings-form">
+
+        <div class="form-group">
+            <label>Temperature Unit</label>
+            <div class="radio-group">
+                <label class="radio-label">
+                    <input type="radio" name="unit" value="metric"
+                           {% if not settings or settings.get('unit','metric') == 'metric' %}checked{% endif %} />
+                    Celsius (°C)
+                </label>
+                <label class="radio-label">
+                    <input type="radio" name="unit" value="imperial"
+                           {% if settings and settings.get('unit') == 'imperial' %}checked{% endif %} />
+                    Fahrenheit (°F)
+                </label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Default City</label>
+            <input type="text" name="default_city"
+                   value="{{ settings.get('default_city','') if settings else '' }}"
+                   placeholder="e.g. Lagos" />
+            <small>Auto-searched when you open the weather page.</small>
+        </div>
+
+        <div class="form-group toggle-group">
+            <label>Dark Mode</label>
+            <label class="toggle-switch">
+                <input type="checkbox" name="dark_mode" id="darkModeToggle"
+                       {% if settings and settings.get('dark_mode') %}checked{% endif %} />
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+
+        <button type="submit" class="btn-primary">Save Settings</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "layouts/base.html" %}
+{% block title %}Dashboard — CloudIQ{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Good {% if now and now.hour < 12 %}morning{% elif now and now.hour < 18 %}afternoon{% else %}evening{% endif %}, {{ current_user.username }} 👋</h1>
+    <p>Here's your weather overview</p>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Quick Search -->
+    <div class="dash-card wide">
+        <h3>🔍 Search Weather</h3>
+        <form method="POST" action="{{ url_for('weather.weather') }}" class="search-form">
+            <input type="text" name="city" placeholder="Enter city name..." required />
+            <button type="submit" class="btn-primary">Search</button>
+        </form>
+    </div>
+
+    <!-- Favorites -->
+    <div class="dash-card">
+        <h3>⭐ Favorite Cities</h3>
+        {% if favorites %}
+            <ul class="dash-list">
+                {% for fav in favorites[:5] %}
+                    <li>
+                        <a href="{{ url_for('weather.weather', city=fav.city) }}">{{ fav.label }}</a>
+                        <span class="badge">{{ fav.country }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+            <a href="{{ url_for('favorites.favorites') }}" class="link-more">View all →</a>
+        {% else %}
+            <p class="empty-state">No favorites yet. Search for a city and save it.</p>
+        {% endif %}
+    </div>
+
+    <!-- Recent Searches -->
+    <div class="dash-card">
+        <h3>🕒 Recent Searches</h3>
+        {% if recent %}
+            <ul class="dash-list">
+                {% for entry in recent %}
+                    <li>
+                        <a href="{{ url_for('weather.weather', city=entry.city) }}">{{ entry.city }}</a>
+                        <span class="badge">{{ entry.country }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+            <a href="{{ url_for('history.history') }}" class="link-more">View all →</a>
+        {% else %}
+            <p class="empty-state">No searches yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

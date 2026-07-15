@@ -1,0 +1,45 @@
+{% extends "layouts/base.html" %}
+{% block title %}Favorites — CloudIQ{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>⭐ Favorite Cities</h2>
+    <p>Your saved locations</p>
+</div>
+
+{% if favorites %}
+<div class="favorites-grid">
+    {% for fav in favorites %}
+    <div class="fav-card">
+        <div class="fav-info">
+            <h4>{{ fav.label }}</h4>
+            <span class="badge">{{ fav.city }}, {{ fav.country }}</span>
+        </div>
+        <div class="fav-actions">
+            <a href="{{ url_for('weather.weather', city=fav.city) }}" class="btn-primary btn-sm">View Weather</a>
+
+            <!-- Edit form -->
+            <form method="POST" action="{{ url_for('favorites.edit_favorite', fav_id=fav._id) }}" class="inline-form">
+                <input type="text" name="label" value="{{ fav.label }}" placeholder="Label" required />
+                <button type="submit" class="btn-outline btn-sm">Rename</button>
+            </form>
+
+            <!-- Delete form -->
+            <form method="POST" action="{{ url_for('favorites.delete_favorite', fav_id=fav._id) }}"
+                  onsubmit="return confirm('Remove {{ fav.city }} from favorites?')">
+                <button type="submit" class="btn-danger btn-sm">Remove</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state-card">
+    <p>No favorites yet. Search for a city and click "Save to Favorites".</p>
+    <a href="{{ url_for('weather.weather') }}" class="btn-primary">Search Weather</a>
+</div>
+{% endif %}
+{% endblock %}

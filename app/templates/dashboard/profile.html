@@ -1,0 +1,45 @@
+{% extends "layouts/base.html" %}
+{% block title %}Profile — CloudIQ{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>👤 Profile</h2>
+    <p>Manage your account details</p>
+</div>
+
+<div class="form-card">
+    <form method="POST" action="{{ url_for('profile.profile') }}" class="profile-form">
+        <div class="form-group">
+            <label>Username</label>
+            <input type="text" name="username" value="{{ current_user.username }}" required />
+        </div>
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" value="{{ current_user.email }}" disabled />
+            <small>Email cannot be changed.</small>
+        </div>
+
+        <hr class="divider" />
+        <h4>Change Password</h4>
+        <p class="hint">Leave blank to keep your current password.</p>
+
+        <div class="form-group">
+            <label>Current Password</label>
+            <input type="password" name="current_password" placeholder="••••••••" />
+        </div>
+        <div class="form-group">
+            <label>New Password</label>
+            <input type="password" name="new_password" placeholder="Min. 6 characters" />
+        </div>
+        <div class="form-group">
+            <label>Confirm New Password</label>
+            <input type="password" name="confirm_password" placeholder="Repeat new password" />
+        </div>
+
+        <button type="submit" class="btn-primary">Save Changes</button>
+    </form>
+</div>
+{% endblock %}

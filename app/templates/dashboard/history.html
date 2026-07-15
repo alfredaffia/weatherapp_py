@@ -1,0 +1,36 @@
+{% extends "layouts/base.html" %}
+{% block title %}Search History — CloudIQ{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>🕒 Search History</h2>
+    {% if history %}
+    <form method="POST" action="{{ url_for('history.clear_history') }}"
+          onsubmit="return confirm('Clear all search history?')">
+        <button type="submit" class="btn-danger btn-sm">Clear All</button>
+    </form>
+    {% endif %}
+</div>
+
+{% if history %}
+<div class="history-list">
+    {% for entry in history %}
+    <div class="history-item">
+        <div class="history-info">
+            <span class="history-city">{{ entry.city }}, {{ entry.country }}</span>
+            <small class="history-time">{{ entry.searched_at.strftime('%b %d, %Y %H:%M') }}</small>
+        </div>
+        <a href="{{ url_for('weather.weather', city=entry.city) }}" class="btn-outline btn-sm">View</a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state-card">
+    <p>No search history yet.</p>
+    <a href="{{ url_for('weather.weather') }}" class="btn-primary">Search Weather</a>
+</div>
+{% endif %}
+{% endblock %}
