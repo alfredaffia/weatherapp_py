@@ -14,6 +14,28 @@
     <div class="hero-icon">🌤️</div>
 </section>
 
+<!-- Full-width live weather banner -->
+<div class="hero-weather-banner" id="heroWeather">
+    <div class="hw-loading" id="hwLoading">
+        <span class="hw-spinner"></span>
+        <span>Detecting your location...</span>
+    </div>
+    <div class="hw-content" id="hwContent" style="display:none;">
+        <img id="hwIcon" src="" alt="" class="hw-icon" />
+        <div class="hw-main">
+            <div class="hw-temp-row">
+                <span id="hwTemp" class="hw-temp"></span>
+                <span id="hwDesc" class="hw-desc"></span>
+            </div>
+            <div id="hwCity" class="hw-city"></div>
+        </div>
+    </div>
+    <div class="hw-error" id="hwError" style="display:none;">
+        <span>📍</span>
+        <span>Allow location access to see your local weather</span>
+    </div>
+</div>
+
 <section class="features">
     <div class="feature-card">
         <span class="feature-icon">🌡️</span>
@@ -36,4 +58,35 @@
         <p>Get activity and clothing suggestions based on the weather.</p>
     </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const loading = document.getElementById('hwLoading');
+    const content = document.getElementById('hwContent');
+    const error   = document.getElementById('hwError');
+
+    function show(el) {
+        [loading, content, error].forEach(e => e.style.display = 'none');
+        el.style.display = 'flex';
+    }
+
+    if (!navigator.geolocation) { show(error); return; }
+
+    navigator.geolocation.getCurrentPosition(async function(pos) {
+        try {
+            const res = await fetch('/weather/quick-coords?lat=' + pos.coords.latitude + '&lon=' + pos.coords.longitude);
+            if (!res.ok) throw new Error();
+            const d = await res.json();
+            document.getElementById('hwIcon').src = d.icon;
+            document.getElementById('hwIcon').alt = d.description;
+            document.getElementById('hwTemp').textContent = d.temp + d.unit_symbol;
+            document.getElementById('hwDesc').textContent = d.description.charAt(0).toUpperCase() + d.description.slice(1);
+            document.getElementById('hwCity').textContent = '📍 ' + d.city + ', ' + d.country;
+            show(content);
+        } catch(e) { show(error); }
+    }, function() { show(error); }, { timeout: 8000 });
+})();
+</script>
 {% endblock %}

@@ -13,14 +13,48 @@ document.addEventListener('DOMContentLoaded', () => {
     const navbar = document.querySelector('.navbar');
     const navLinks = document.querySelector('.nav-links');
     if (navbar && navLinks) {
+        // Create burger button
         const burger = document.createElement('button');
         burger.className = 'nav-burger';
         burger.setAttribute('aria-label', 'Toggle navigation');
+        burger.setAttribute('aria-expanded', 'false');
         burger.innerHTML = '☰';
-        burger.addEventListener('click', () => {
-            navLinks.classList.toggle('nav-open');
+        navbar.insertBefore(burger, navLinks);
+
+        function openNav() {
+            navLinks.classList.add('nav-open');
+            burger.innerHTML = '✕';
+            burger.setAttribute('aria-expanded', 'true');
+        }
+
+        function closeNav() {
+            navLinks.classList.remove('nav-open');
+            burger.innerHTML = '☰';
+            burger.setAttribute('aria-expanded', 'false');
+        }
+
+        burger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            navLinks.classList.contains('nav-open') ? closeNav() : openNav();
         });
-        navbar.appendChild(burger);
+
+        // Close when clicking a nav link
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', closeNav);
+        });
+
+        // Close when clicking outside
+        document.addEventListener('click', (e) => {
+            if (navLinks.classList.contains('nav-open') &&
+                !navbar.contains(e.target)) {
+                closeNav();
+            }
+        });
+
+        // Close on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeNav();
+        });
     }
 
     // Guest dark mode toggle (navbar button)

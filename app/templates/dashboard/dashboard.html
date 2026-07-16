@@ -5,55 +5,104 @@
 {% endblock %}
 
 {% block content %}
-<div class="dashboard-header">
-    <h1>Good {% if now and now.hour < 12 %}morning{% elif now and now.hour < 18 %}afternoon{% else %}evening{% endif %}, {{ current_user.username }} 👋</h1>
-    <p>Here's your weather overview</p>
+
+<!-- Greeting Banner -->
+<div class="dash-banner">
+    <div class="dash-banner-text">
+        <h1>Good {% if now and now.hour < 12 %}morning{% elif now and now.hour < 18 %}afternoon{% else %}evening{% endif %}, {{ current_user.username }} 👋</h1>
+        <p>Check the latest weather or pick up where you left off.</p>
+    </div>
+    <a href="{{ url_for('weather.weather') }}" class="btn-primary btn-lg">🌤️ Open Weather</a>
 </div>
 
-<div class="dashboard-grid">
-    <!-- Quick Search -->
-    <div class="dash-card wide">
-        <h3>🔍 Search Weather</h3>
-        <form method="POST" action="{{ url_for('weather.weather') }}" class="search-form">
-            <input type="text" name="city" placeholder="Enter city name..." required />
-            <button type="submit" class="btn-primary">Search</button>
-        </form>
+<!-- Stat Cards -->
+<div class="dash-stats">
+    <div class="stat-card">
+        <span class="stat-icon">⭐</span>
+        <div>
+            <p class="stat-value">{{ favorites | length }}</p>
+            <p class="stat-label">Saved Cities</p>
+        </div>
     </div>
+    <div class="stat-card">
+        <span class="stat-icon">🕒</span>
+        <div>
+            <p class="stat-value">{{ recent | length }}</p>
+            <p class="stat-label">Recent Searches</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon">📍</span>
+        <div>
+            <p class="stat-value">{{ (recent[0].city ~ ', ' ~ recent[0].country) if recent else '—' }}</p>
+            <p class="stat-label">Last Searched</p>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Search -->
+<div class="dash-search-bar">
+    <form method="POST" action="{{ url_for('weather.weather') }}" class="search-form">
+        <span class="search-icon">🔍</span>
+        <input type="text" name="city" placeholder="Search a city for weather..." required />
+        <button type="submit" class="btn-primary">Search</button>
+    </form>
+</div>
+
+<!-- Content Grid -->
+<div class="dash-grid">
 
     <!-- Favorites -->
-    <div class="dash-card">
-        <h3>⭐ Favorite Cities</h3>
+    <div class="dash-panel">
+        <div class="dash-panel-header">
+            <h2>⭐ Favorite Cities</h2>
+            <a href="{{ url_for('favorites.favorites') }}" class="link-more">View all →</a>
+        </div>
         {% if favorites %}
             <ul class="dash-list">
                 {% for fav in favorites[:5] %}
-                    <li>
-                        <a href="{{ url_for('weather.weather', city=fav.city) }}">{{ fav.label }}</a>
-                        <span class="badge">{{ fav.country }}</span>
-                    </li>
+                <li>
+                    <a href="{{ url_for('weather.weather', city=fav.city) }}" class="dash-list-name">
+                        <span class="dash-list-icon">📍</span>{{ fav.label }}
+                    </a>
+                    <span class="badge">{{ fav.country }}</span>
+                </li>
                 {% endfor %}
             </ul>
-            <a href="{{ url_for('favorites.favorites') }}" class="link-more">View all →</a>
         {% else %}
-            <p class="empty-state">No favorites yet. Search for a city and save it.</p>
+            <div class="dash-empty">
+                <span>🌍</span>
+                <p>No favorites yet. Search for a city and save it.</p>
+                <a href="{{ url_for('weather.weather') }}" class="btn-outline btn-sm">Search now</a>
+            </div>
         {% endif %}
     </div>
 
     <!-- Recent Searches -->
-    <div class="dash-card">
-        <h3>🕒 Recent Searches</h3>
+    <div class="dash-panel">
+        <div class="dash-panel-header">
+            <h2>🕒 Recent Searches</h2>
+            <a href="{{ url_for('history.history') }}" class="link-more">View all →</a>
+        </div>
         {% if recent %}
             <ul class="dash-list">
                 {% for entry in recent %}
-                    <li>
-                        <a href="{{ url_for('weather.weather', city=entry.city) }}">{{ entry.city }}</a>
-                        <span class="badge">{{ entry.country }}</span>
-                    </li>
+                <li>
+                    <a href="{{ url_for('weather.weather', city=entry.city) }}" class="dash-list-name">
+                        <span class="dash-list-icon">🔍</span>{{ entry.city }}
+                    </a>
+                    <span class="badge">{{ entry.country }}</span>
+                </li>
                 {% endfor %}
             </ul>
-            <a href="{{ url_for('history.history') }}" class="link-more">View all →</a>
         {% else %}
-            <p class="empty-state">No searches yet.</p>
+            <div class="dash-empty">
+                <span>🔎</span>
+                <p>No searches yet. Look up a city to get started.</p>
+                <a href="{{ url_for('weather.weather') }}" class="btn-outline btn-sm">Try now</a>
+            </div>
         {% endif %}
     </div>
+
 </div>
 {% endblock %}

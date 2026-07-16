@@ -7,19 +7,19 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
     {% block extra_css %}{% endblock %}
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌤️</text></svg>" />
-    <!-- Apply dark mode before paint to avoid flash -->
+    <meta name="cloudiq-theme" data-dark="{{ 'true' if user_settings.get('dark_mode') else 'false' }}" data-authed="{{ 'true' if current_user.is_authenticated else 'false' }}" />
     <script>
         (function() {
-            {% if current_user.is_authenticated %}
-                // Logged-in: server sets data-theme; sync localStorage to match
-                var serverDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            var m = document.querySelector('meta[name="cloudiq-theme"]');
+            var authed = m.dataset.authed === 'true';
+            var serverDark = m.dataset.dark === 'true';
+            if (authed) {
                 localStorage.setItem('cloudiq_dark', serverDark ? '1' : '0');
-            {% else %}
-                // Guest: use localStorage preference
+            } else {
                 if (localStorage.getItem('cloudiq_dark') === '1') {
                     document.documentElement.setAttribute('data-theme', 'dark');
                 }
-            {% endif %}
+            }
         })();
     </script>
 </head>

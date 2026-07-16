@@ -10,7 +10,9 @@
     <form method="POST" action="{{ url_for('weather.weather') }}" class="search-bar">
         <input type="text" name="city" value="{{ city }}" placeholder="Search for a city..." required />
         <button type="submit" class="btn-primary">Search</button>
+        <button type="button" id="geolocBtn" class="btn-outline" title="Use my location">📍 My Location</button>
     </form>
+    <div id="geolocStatus" class="geoloc-status" style="display:none;"></div>
 
     {% if weather %}
     <!-- Current Weather Card -->
@@ -110,4 +112,120 @@
         </div>
     {% endif %}
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const btn = document.getElementById('geolocBtn');
+    const status = document.getElementById('geolocStatus');
+    const weatherPage = document.querySelector('.weather-page');
+
+    if (!btn) return;
+
+    if (!navigator.geolocation) {
+        btn.disabled = true;
+        btn.title = 'Geolocation not supported by your browser';
+        return;
+    }
+
+    btn.addEventListener('click', () => {
+        status.style.display = 'block';
+        status.textContent = '📍 Detecting your location...';
+        btn.disabled = true;
+
+        navigator.geolocation.getCurrentPosition(
+            async (pos) => {
+                const { latitude, longitude } = pos.coords;
+                status.textContent = '⏳ Fetching weather...';
+                try {
+                    const res = await fetch(`/weather/by-coords?lat=${latitude}&lon=${longitude}`);
+                    if (!res.ok) throw new Error('Failed');
+                    const data = await res.json();
+                    renderWeather(data);
+                    status.style.display = 'none';
+                } catch (e) {
+                    status.textContent = '❌ Could not fetch weather for your location.';
+                } finally {
+                    btn.disabled = false;
+                }
+            },
+            (err) => {
+                const msgs = { 1: '❌ Location permission denied.', 2: '❌ Location unavailable.', 3: '❌ Location request timed out.' };
+                status.textContent = msgs[err.code] || '❌ Could not get location.';
+                btn.disabled = false;
+            },
+            { timeout: 10000 }
+        );
+    });
+
+    function renderWeather(data) {
+        const { weather: w, forecast, recommendations, icon_url, unit_symbol } = data;
+        const main = w.main, wind = w.wind, sys = w.sys;
+
+        const old = weatherPage.querySelector('.weather-result-dynamic');
+        if (old) old.remove();
+        const staticCard = weatherPage.querySelector('.main-weather');
+        if (staticCard) staticCard.closest('.main-weather') && (staticCard.style.display = 'none');
+
+        let forecastHtml = '';
+        if (forecast && forecast.length) {
+            forecastHtml = `<div class="forecast-section"><h3>5-Day Forecast</h3><div class="forecast-grid">
+                ${forecast.map(d => `<div class="forecast-card">
+                    <p class="forecast-date">${d.dt_txt.split(' ')[0]}</p>
+                    <img src="https://openweathermap.org/img/wn/${d.weather[0].icon}.png" alt="icon" />
+                    <p class="forecast-temp">${Math.round(d.main.temp)}${unit_symbol}</p>
+                    <p class="forecast-desc">${cap(d.weather[0].description)}</p>
+                </div>`).join('')}
+            </div></div>`;
+        }
+
+        let recsHtml = '';
+        if (recommendations && recommendations.length) {
+            recsHtml = `<div class="recommendations-section"><h3>💡 Recommendations</h3><div class="recommendations-grid">
+                ${recommendations.map(r => `<div class="rec-card"><span class="rec-icon">${r.icon}</span><p>${r.text}</p></div>`).join('')}
+            </div></div>`;
+        }
+
+        const html = `<div class="weather-result-dynamic">
+            <div class="weather-card main-weather">
+                <div class="weather-top">
+                    <div class="weather-location">
+                        <h2>${w.name}, ${sys.country}</h2>
+                        <p class="weather-desc">${cap(w.weather[0].description)}</p>
+                    </div>
+                    ${icon_url ? `<img src="${icon_url}" alt="weather icon" class="weather-icon-img" />` : ''}
+                </div>
+                <div class="weather-temp">${Math.round(main.temp)}${unit_symbol}</div>
+                <p class="feels-like">Feels like ${Math.round(main.feels_like)}${unit_symbol}</p>
+                <div class="weather-details">
+                    <div class="detail-item"><span class="detail-icon">💧</span><span>${main.humidity}%</span><small>Humidity</small></div>
+                    <div class="detail-item"><span class="detail-icon">💨</span><span>${wind.speed} m/s</span><small>Wind</small></div>
+                    <div class="detail-item"><span class="detail-icon">🌡️</span><span>${main.pressure} hPa</span><small>Pressure</small></div>
+                    <div class="detail-item"><span class="detail-icon">👁️</span><span>${(w.visibility/1000).toFixed(1)} km</span><small>Visibility</small></div>
+                    <div class="detail-item"><span class="detail-icon">🌅</span><span>${fmtTime(sys.sunrise)}</span><small>Sunrise</small></div>
+                    <div class="detail-item"><span class="detail-icon">🌇</span><span>${fmtTime(sys.sunset)}</span><small>Sunset</small></div>
+                </div>
+                <form method="POST" action="/favorites/add" class="fav-form">
+                    <input type="hidden" name="city" value="${w.name}" />
+                    <input type="hidden" name="country" value="${sys.country}" />
+                    <button type="submit" class="btn-outline">⭐ Save to Favorites</button>
+                </form>
+            </div>
+            ${forecastHtml}${recsHtml}
+        </div>`;
+
+        document.querySelector('.search-bar').insertAdjacentHTML('afterend', html);
+        const empty = weatherPage.querySelector('.empty-state-card');
+        if (empty) empty.style.display = 'none';
+    }
+
+    function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+    function fmtTime(unix) {
+        if (!unix) return 'N/A';
+        const d = new Date(unix * 1000);
+        return d.getUTCHours().toString().padStart(2,'0') + ':' + d.getUTCMinutes().toString().padStart(2,'0');
+    }
+})();
+</script>
 {% endblock %}
