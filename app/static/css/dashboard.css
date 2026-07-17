@@ -152,6 +152,37 @@
 .dash-empty span { font-size: 2rem; }
 .dash-empty p { font-size: 0.88rem; }
 
+/* ===== Mini Forecast ===== */
+.dash-panel-full { grid-column: 1 / -1; }
+.mb { margin-bottom: 1.25rem; }
+.mini-forecast-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.75rem;
+}
+.mini-forecast-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.85rem 0.5rem;
+    text-align: center;
+}
+.mini-forecast-date { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem; }
+.mini-forecast-card img { width: 36px; height: 36px; }
+.mini-forecast-temp { font-size: 1rem; font-weight: 700; color: var(--primary); }
+.mini-forecast-desc { font-size: 0.72rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+/* ===== Favorites live weather ===== */
+.dash-fav-item { align-items: center; }
+.fav-live-weather {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    flex-shrink: 0;
+}
+.fav-weather-icon { width: 32px; height: 32px; }
+.fav-weather-temp { font-size: 0.95rem; font-weight: 700; color: var(--primary); white-space: nowrap; }
+
 /* ===== Other pages (favorites, history, profile, settings) ===== */
 .favorites-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.2rem; }
 .fav-card {
@@ -185,6 +216,7 @@
     .dash-grid { grid-template-columns: 1fr; }
     .dash-banner { padding: 1.5rem; }
     .dash-banner .btn-primary { width: 100%; text-align: center; }
+    .mini-forecast-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
 @media (max-width: 480px) {
@@ -192,4 +224,5 @@
     .search-form { flex-wrap: wrap; }
     .search-form .btn-primary { width: 100%; }
     .fav-actions { flex-direction: column; }
+    .mini-forecast-grid { grid-template-columns: repeat(2, 1fr); }
 }

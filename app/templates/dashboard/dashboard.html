@@ -49,10 +49,30 @@
     </form>
 </div>
 
+<!-- 5-Day Mini Forecast -->
+{% if mini_forecast %}
+<div class="dash-panel dash-panel-full mb">
+    <div class="dash-panel-header">
+        <h2>📅 5-Day Forecast — {{ forecast_city }}</h2>
+        <a href="{{ url_for('weather.weather', city=forecast_city) }}" class="link-more">Full view →</a>
+    </div>
+    <div class="mini-forecast-grid">
+        {% for day in mini_forecast %}
+        <div class="mini-forecast-card">
+            <p class="mini-forecast-date">{{ day.dt_txt.split(' ')[0] }}</p>
+            <img src="https://openweathermap.org/img/wn/{{ day.weather[0].icon }}.png" alt="{{ day.weather[0].description }}" />
+            <p class="mini-forecast-temp">{{ day.main.temp | round | int }}{{ unit_symbol }}</p>
+            <p class="mini-forecast-desc">{{ day.weather[0].description | capitalize }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
 <!-- Content Grid -->
 <div class="dash-grid">
 
-    <!-- Favorites -->
+    <!-- Favorites with live weather -->
     <div class="dash-panel">
         <div class="dash-panel-header">
             <h2>⭐ Favorite Cities</h2>
@@ -61,11 +81,18 @@
         {% if favorites %}
             <ul class="dash-list">
                 {% for fav in favorites[:5] %}
-                <li>
+                <li class="dash-fav-item">
                     <a href="{{ url_for('weather.weather', city=fav.city) }}" class="dash-list-name">
                         <span class="dash-list-icon">📍</span>{{ fav.label }}
                     </a>
+                    {% if favs_weather.get(fav.city) %}
+                    <div class="fav-live-weather">
+                        <img src="{{ favs_weather[fav.city].icon }}" alt="{{ favs_weather[fav.city].desc }}" class="fav-weather-icon" />
+                        <span class="fav-weather-temp">{{ favs_weather[fav.city].temp }}{{ unit_symbol }}</span>
+                    </div>
+                    {% else %}
                     <span class="badge">{{ fav.country }}</span>
+                    {% endif %}
                 </li>
                 {% endfor %}
             </ul>
