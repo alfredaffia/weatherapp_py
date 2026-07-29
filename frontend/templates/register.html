@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block page %}auth{% endblock %}
+{% block content %}
+  {% set title = "Create your account" %}
+  {% set action = url_for('auth.register') %}
+  {% set button = "SIGN UP" %}
+  {% set alt_text = "Already have an account?" %}
+  {% set alt_link = url_for('auth.login') %}
+  {% set alt_label = "Log in" %}
+  {% include "_form.html" %}
+{% endblock %}

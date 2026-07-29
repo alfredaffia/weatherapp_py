@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="search" method="get" action="{{ url_for('dashboard') }}" autocomplete="off">
+  <input id="city" name="city" type="text" placeholder="Search city..."
+         aria-label="City" value="{{ city }}">
+  <button type="submit">GO</button>
+</form>
+
+{% if places %}
+<div class="places">
+  {% for p in places %}
+    <a class="chip" href="{{ url_for('dashboard', city=p.city) }}">{{ p.city }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if weather %}
+{% set icon = "https://openweathermap.org/img/wn/" %}
+<div class="card current">
+  <div class="current-top">
+    <div>
+      <h2>{{ weather.city }}</h2>
+      <p id="description">{{ weather.current.description }}</p>
+    </div>
+    <img src="{{ icon }}{{ weather.current.icon }}@2x.png"
+         alt="{{ weather.current.description }}" width="80" height="80">
+  </div>
+  <div class="temp">{{ weather.current.temp }}&deg;</div>
+
+  <p class="advice">{{ weather.advice }}</p>
+
+  <ul class="stats">
+    <li><span>Feels like</span><b>{{ weather.current.feels_like }}&deg;</b></li>
+    <li><span>Humidity</span><b>{{ weather.current.humidity }}%</b></li>
+    <li><span>Wind</span><b>{{ weather.current.wind }} m/s</b></li>
+    <li><span>Pressure</span><b>{{ weather.current.pressure }} hPa</b></li>
+  </ul>
+
+  <form class="save" method="post" action="{{ url_for('save') }}">
+    <input type="hidden" name="city" value="{{ weather.city }}">
+    <button type="submit">Save this place</button>
+  </form>
+</div>
+
+<h3>FORECAST</h3>
+<div class="forecast">
+  {% for d in weather.forecast %}
+  <div class="day">
+    <div class="name">{{ d.day }}</div>
+    <img src="{{ icon }}{{ d.icon }}@2x.png" alt="{{ d.description }}">
+    <div class="d-temp">{{ d.temp }}&deg;</div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if places %}
+<h3>SAVED PLACES</h3>
+<ul class="saved-list">
+  {% for p in places %}
+  <li>
+    <a href="{{ url_for('dashboard', city=p.city) }}">{{ p.city }}</a>
+    <form method="post" action="{{ url_for('delete', place_id=p.id) }}">
+      <button type="submit" class="remove">Remove</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Don't get caught by the rain</h2>
+  <p class="lead">
+    A forecast full of numbers doesn't tell you what to do. 4cast reads the
+    weather for the places you care about and gives you one plain answer -
+    should you carry an umbrella, or is it a good day to hang the laundry out?
+  </p>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('auth.register') }}">Get started</a>
+    <a class="btn ghost" href="{{ url_for('auth.login') }}">Log in</a>
+  </div>
+</div>
+{% endblock %}

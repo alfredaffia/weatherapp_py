@@ -52,6 +52,22 @@ def _condition(entry):
     }
 
 
+def advice(current):
+    """Turn the raw numbers into one plain recommendation."""
+    text = current["description"].lower()
+    if "rain" in text or "drizzle" in text or "thunder" in text:
+        return "Rain likely - carry an umbrella and keep your laundry inside."
+    if "snow" in text:
+        return "Snow expected - dress warm and keep laundry indoors."
+    if current["wind"] >= 10:
+        return "Very windy - secure light items and pegs if you hang clothes out."
+    if "clear" in text and current["humidity"] < 70:
+        return "Great drying weather - a good day to wash and hang clothes outside."
+    if current["humidity"] >= 85:
+        return "Very humid - washing will dry slowly outside today."
+    return "Mild and calm - nothing to worry about today."
+
+
 def get_weather(city=None, lat=None, lon=None):
     """Return current conditions plus a 5-day forecast for a location.
 
@@ -68,8 +84,10 @@ def get_weather(city=None, lat=None, lon=None):
         if date.hour == 12 and date.date() not in days:
             days[date.date()] = {"day": date.strftime("%a"), **_condition(entry)}
 
+    conditions = _condition(current)
     return {
         "city": f"{current['name']}, {current['sys']['country']}",
-        "current": _condition(current),
+        "current": conditions,
+        "advice": advice(conditions),
         "forecast": list(days.values()),
     }

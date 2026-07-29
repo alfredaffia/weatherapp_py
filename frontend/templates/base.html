@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4cast</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block page %}{% endblock %}">
+  <main>
+    <header>
+      <h1>4CAST</h1>
+      <div class="accent"></div>
+      <p class="tagline">Your personal weather advisor</p>
+      {% if session.user_id %}
+        <a class="logout" href="{{ url_for('auth.logout') }}">Log out</a>
+      {% endif %}
+    </header>
+
+    {% if error %}<p class="message error">{{ error }}</p>{% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

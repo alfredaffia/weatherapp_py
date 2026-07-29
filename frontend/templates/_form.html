@@ -1,0 +1,14 @@
+{# Shared email + password form. Set `action`, `title` and `button` first. #}
+<div class="card narrow">
+  <h2>{{ title }}</h2>
+  <form method="post" action="{{ action }}">
+    <label>Email
+      <input type="email" name="email" required>
+    </label>
+    <label>Password
+      <input type="password" name="password" required minlength="4">
+    </label>
+    <button type="submit">{{ button }}</button>
+  </form>
+  <p class="alt">{{ alt_text }} <a href="{{ alt_link }}">{{ alt_label }}</a></p>
+</div>

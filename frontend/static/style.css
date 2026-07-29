@@ -21,7 +21,7 @@ h1 { font-size: 44px; font-weight: 800; letter-spacing: 1px; }
 .accent { width: 90px; height: 6px; background: var(--blue); margin-top: 6px; }
 
 /* Search */
-form { display: flex; gap: 10px; margin-bottom: 20px; }
+form.search { display: flex; gap: 10px; margin-bottom: 20px; }
 #city {
   flex: 1;
   padding: 14px 16px;
@@ -31,7 +31,7 @@ form { display: flex; gap: 10px; margin-bottom: 20px; }
 }
 #city:focus { outline: 3px solid var(--blue); }
 button {
-  padding: 14px 28px;
+  padding: 14px 14px;
   border: none;
   background: var(--ink);
   color: #fff;
@@ -44,24 +44,89 @@ button:hover { background: #222; }
 .message { color: var(--muted); min-height: 20px; margin-bottom: 8px; }
 .message.error { color: #c0392b; font-weight: 600; }
 
-/* Location prompt */
-.locate {
+/* Header extras */
+.tagline { color: var(--muted); margin-top: 8px; }
+.logout { float: right; margin-top: -28px; color: var(--ink); font-size: 14px; }
+
+/* Home page */
+.lead { color: var(--muted); margin: 10px 0 20px; line-height: 1.6; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn {
+  display: inline-block;
+  padding: 14px 28px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+}
+.btn.ghost { background: var(--blue); }
+
+/* Auth pages (login / sign up) sit in the middle of the screen */
+body.auth {
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  justify-content: center;
+  min-height: 100vh;
+}
+body.auth main { max-width: 420px; }
+body.auth header { text-align: center; }
+body.auth .accent { margin: 6px auto; }
+
+/* Auth forms */
+.card.narrow { max-width: 420px; }
+.card label { display: block; margin-bottom: 14px; font-size: 14px; color: var(--muted); }
+.card input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px 14px;
+  border: 2px solid var(--ink);
+  font-size: 16px;
+}
+.alt { margin-top: 14px; font-size: 14px; color: var(--muted); }
+
+/* The recommendation - the point of the app */
+.advice {
+  background: var(--blue);
+  color: #fff;
+  font-weight: 700;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+
+/* Saved places */
+.places { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+
+.chip {
+  border: 2px solid var(--ink);
+  background: #fff;
+  padding: 6px 12px;
+  font-size: 14px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: background 0.15s, color 0.15s;
+}
+.chip:hover { background: var(--blue); color: #fff; }
+
+.saved-list { list-style: none; }
+.saved-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   background: #fff;
   border: 2px solid var(--ink);
-  padding: 12px 16px;
-  margin-bottom: 20px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  transition: box-shadow 0.15s, transform 0.15s;
 }
-.locate span { flex: 1; color: var(--muted); font-size: 14px; }
-.locate button {
-  padding: 10px 18px;
-  background: var(--blue);
-  font-size: 14px;
+.saved-list li:hover {
+  box-shadow: 4px 4px 0 var(--blue);
+  transform: translate(-2px, -2px);
 }
-.locate button:hover { background: #2680c2; }
+.saved-list a { color: var(--ink); text-decoration: none; font-weight: 600; }
+.saved-list li:hover a { color: var(--blue); }
+.remove, form.save button { padding: 8px 14px; font-size: 13px; background: var(--blue); }
+form.save { margin-top: 18px; }
 
 /* Cards */
 .card {
