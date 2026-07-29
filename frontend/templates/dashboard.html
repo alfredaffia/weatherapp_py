@@ -3,7 +3,7 @@
 <form class="search" method="get" action="{{ url_for('dashboard') }}" autocomplete="off">
   <input id="city" name="city" type="text" placeholder="Search city..."
          aria-label="City" value="{{ city }}">
-  <button type="submit">GO</button>
+  <button type="submit">Go</button>
 </form>
 
 {% if places %}
@@ -42,7 +42,27 @@
   </form>
 </div>
 
-<h3>FORECAST</h3>
+{% if weather.plan %}
+<div class="card plan">
+  <span class="label">Plan your week</span>
+  {% if weather.plan.score >= 50 %}
+    <p class="best-day">Best day to dry clothes:
+      <b>{{ weather.plan.best.day }}</b>
+      ({{ weather.plan.best.temp }}&deg;, {{ weather.plan.best.description }})</p>
+  {% else %}
+    <p class="best-day">Tough week for drying.
+      <b>{{ weather.plan.best.day }}</b> is your best bet.</p>
+  {% endif %}
+  {% if weather.plan.good or weather.plan.avoid %}
+  <div class="tags">
+    {% for d in weather.plan.good %}<span class="tag good">{{ d }}</span>{% endfor %}
+    {% for d in weather.plan.avoid %}<span class="tag avoid">{{ d }}</span>{% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<h3>Forecast</h3>
 <div class="forecast">
   {% for d in weather.forecast %}
   <div class="day">
@@ -55,7 +75,7 @@
 {% endif %}
 
 {% if places %}
-<h3>SAVED PLACES</h3>
+<h3>Saved places</h3>
 <ul class="saved-list">
   {% for p in places %}
   <li>

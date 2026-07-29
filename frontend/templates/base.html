@@ -9,9 +9,7 @@
 <body class="{% block page %}{% endblock %}">
   <main>
     <header>
-      <h1>4CAST</h1>
-      <div class="accent"></div>
-      <p class="tagline">Your personal weather advisor</p>
+      <a class="brand" href="{{ url_for('home') }}">4<span>cast</span></a>
       {% if session.user_id %}
         <a class="logout" href="{{ url_for('auth.logout') }}">Log out</a>
       {% endif %}

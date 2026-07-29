@@ -67,6 +67,30 @@ def advice(current):
         return "Very humid - washing will dry slowly outside today."
     return "Mild and calm - nothing to worry about today."
 
+def _day_score(day):
+    """Rate a forecast day for drying clothes or outdoor plans. Higher is better."""
+    text = day["description"].lower()
+    score = 100
+    if any(k in text for k in ("rain", "drizzle", "thunder", "snow")):
+        score -= 60
+    elif "cloud" in text:
+        score -= 15
+    if day["humidity"] >= 85:
+        score -= 25
+    elif day["humidity"] >= 70:
+        score -= 10
+    if day["wind"] >= 10:
+        score -= 15
+    return score
+
+
+def plan_week(forecast):
+    """Pick the best upcoming day, and list the good and bad ones."""
+    best = max(forecast, key=_day_score)
+    good = [d["day"] for d in forecast if _day_score(d) >= 80]
+    avoid = [d["day"] for d in forecast if _day_score(d) < 50 and d["day"] != best["day"]]
+    return {"best": best, "score": _day_score(best), "good": good, "avoid": avoid}
+
 
 def get_weather(city=None, lat=None, lon=None):
     """Return current conditions plus a 5-day forecast for a location.
@@ -85,9 +109,11 @@ def get_weather(city=None, lat=None, lon=None):
             days[date.date()] = {"day": date.strftime("%a"), **_condition(entry)}
 
     conditions = _condition(current)
+    forecast_days = list(days.values())
     return {
         "city": f"{current['name']}, {current['sys']['country']}",
         "current": conditions,
         "advice": advice(conditions),
-        "forecast": list(days.values()),
+        "forecast": forecast_days,
+        "plan": plan_week(forecast_days) if forecast_days else None,
     }

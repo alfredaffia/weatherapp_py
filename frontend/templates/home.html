@@ -1,12 +1,40 @@
 {% extends "base.html" %}
 {% block content %}
+<h1 class="page-title">Don't get caught by the rain</h1>
+<p class="page-desc">
+  A forecast full of numbers doesn't tell you what to do. 4cast reads the weather
+  for the places you care about and gives you one plain answer.
+</p>
+
+{% set search_action = url_for('home') %}
+{% include "_search.html" %}
+
+{% if weather %}
+  {% set show_extras = false %}
+  {% include "_weather.html" %}
+{% endif %}
+
+<h3>What 4cast does</h3>
+<div class="features">
+  <div class="feature">
+    <h4>Plain-English tips</h4>
+    <p>We turn the numbers into one clear line. Umbrella, or hang the laundry out?</p>
+  </div>
+  <div class="feature">
+    <h4>Best day this week</h4>
+    <p>See which upcoming day is best to plan your outdoor tasks around.</p>
+  </div>
+  <div class="feature">
+    <h4>Save your places</h4>
+    <p>Keep the towns you care about one tap away on your dashboard.</p>
+  </div>
+  <div class="feature">
+    <h4>Search anywhere</h4>
+    <p>Check the current weather for any city in seconds, even before signing up.</p>
+  </div>
+</div>
+
 <div class="card">
-  <h2>Don't get caught by the rain</h2>
-  <p class="lead">
-    A forecast full of numbers doesn't tell you what to do. 4cast reads the
-    weather for the places you care about and gives you one plain answer -
-    should you carry an umbrella, or is it a good day to hang the laundry out?
-  </p>
   <div class="actions">
     <a class="btn" href="{{ url_for('auth.register') }}">Get started</a>
     <a class="btn ghost" href="{{ url_for('auth.login') }}">Log in</a>

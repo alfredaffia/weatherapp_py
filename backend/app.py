@@ -21,7 +21,14 @@ db.init()
 def home():
     if "user_id" in session:
         return redirect(url_for("dashboard"))
-    return render_template("home.html")
+    city = request.args.get("city", "").strip()
+    weather, error = None, None
+    if city:
+        try:
+            weather = weather_service.get_weather(city=city)
+        except weather_service.WeatherError as exc:
+            error = str(exc)
+    return render_template("home.html", weather=weather, city=city, error=error)
 
 
 @app.route("/dashboard")

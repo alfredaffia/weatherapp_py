@@ -1,0 +1,39 @@
+{% set icon = "https://openweathermap.org/img/wn/" %}
+<div class="card current">
+  <div class="current-top">
+    <div>
+      <h2>{{ weather.city }}</h2>
+      <p id="description">{{ weather.current.description }}</p>
+    </div>
+    <img src="{{ icon }}{{ weather.current.icon }}@2x.png"
+         alt="{{ weather.current.description }}" width="80" height="80">
+  </div>
+  <div class="temp">{{ weather.current.temp }}&deg;</div>
+
+  {% if show_extras %}<p class="advice">{{ weather.advice }}</p>{% endif %}
+
+  <ul class="stats">
+    <li><span>Feels like</span><b>{{ weather.current.feels_like }}&deg;</b></li>
+    <li><span>Humidity</span><b>{{ weather.current.humidity }}%</b></li>
+    <li><span>Wind</span><b>{{ weather.current.wind }} m/s</b></li>
+    <li><span>Pressure</span><b>{{ weather.current.pressure }} hPa</b></li>
+  </ul>
+
+  {% if show_extras %}
+  <form class="save" method="post" action="{{ url_for('save') }}">
+    <input type="hidden" name="city" value="{{ weather.city }}">
+    <button type="submit">Save this place</button>
+  </form>
+  {% endif %}
+</div>
+
+<h3>Forecast</h3>
+<div class="forecast">
+  {% for d in weather.forecast %}
+  <div class="day">
+    <div class="name">{{ d.day }}</div>
+    <img src="{{ icon }}{{ d.icon }}@2x.png" alt="{{ d.description }}">
+    <div class="d-temp">{{ d.temp }}&deg;</div>
+  </div>
+  {% endfor %}
+</div>
