@@ -5,12 +5,22 @@ from functools import wraps
 from flask import Blueprint, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
+import config
 import db
 
 auth = Blueprint("auth", __name__)
 
 # A basic email shape: something@something.something
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def email_error(email):
+    """Return an error message if email is invalid, else None."""
+    if not EMAIL_RE.match(email):
+        return "Please enter a valid email address."
+    if email.rpartition("@")[2] != config.ALLOWED_EMAIL_DOMAIN:
+        return "Enter a valid email address."
+    return None
 
 
 def login_required(view):
@@ -33,8 +43,8 @@ def register():
     if request.method == "POST":
         email = request.form["email"].strip().lower()
         password = request.form["password"]
-        if not EMAIL_RE.match(email):
-            return render_template("register.html", error="Please enter a valid email address.")
+        if err := email_error(email):
+            return render_template("register.html", error=err)
         if db.query("SELECT id FROM users WHERE email = ?", (email,), one=True):
             return render_template("register.html", error="Email already registered.")
         user_id = db.execute(
@@ -53,8 +63,11 @@ def login():
         return redirect(url_for("dashboard"))
     if request.method == "POST":
         email = request.form["email"].strip().lower()
+        password = request.form["password"]
+        if err := email_error(email):
+            return render_template("login.html", error=err), 400
         user = db.query("SELECT * FROM users WHERE email = ?", (email,), one=True)
-        if not user or not check_password_hash(user["password_hash"], request.form["password"]):
+        if not user or not check_password_hash(user["password_hash"], password):
             return render_template("login.html", error="Wrong email or password."), 401
         session["user_id"] = user["id"]
         return redirect(url_for("dashboard"))

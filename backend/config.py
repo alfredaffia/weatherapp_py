@@ -10,3 +10,4 @@ API_KEY = os.getenv("OWM_API_KEY")
 SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-key")  # signs the login session
 BASE_URL = "https://api.openweathermap.org/data/2.5"
 UNITS = "metric"  # Celsius, metre/sec
+ALLOWED_EMAIL_DOMAIN = "gmail.com"
