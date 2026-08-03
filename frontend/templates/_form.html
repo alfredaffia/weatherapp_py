@@ -1,10 +1,10 @@
 {# Shared email + password form. Set title, action, button and alt_* first. #}
 <div class="card narrow">
   <h2 class="card-title">{{ title }}</h2>
-  <form method="post" action="{{ action }}">
-    <input type="email" name="email" placeholder="Email address" required>
+  <form method="post" action="{{ action }}" autocomplete="off">
+    <input type="email" name="email" placeholder="Email address" required autocomplete="off">
     <div class="pw-field">
-      <input type="password" name="password" id="pw" placeholder="Password" required minlength="4">
+      <input type="password" name="password" id="pw" placeholder="Password" required minlength="4" autocomplete="new-password">
       <button type="button" class="pw-toggle" aria-label="Show password"
         onclick="var p=document.getElementById('pw');var s=p.type==='password';p.type=s?'text':'password';this.textContent=s?'🙈':'👁';">👁</button>
     </div>
